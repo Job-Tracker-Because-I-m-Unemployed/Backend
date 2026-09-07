@@ -6,3 +6,4 @@ coverage/
 dist/
 build/
 *.log
+/src/generated/prisma
