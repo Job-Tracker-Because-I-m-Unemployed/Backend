@@ -6,7 +6,7 @@ import {
   createCompanyRepository,
   findCompanyById,
   updateCompanyById,
-  deleteCompanyById
+  deleteCompanyById,
 } from "./company.repository";
 import { CreateCompanyInput, UpdateCompanyInput } from "./company.schema";
 

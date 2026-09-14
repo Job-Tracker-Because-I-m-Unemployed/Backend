@@ -1,20 +1,22 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["partialIndexes"]
 }
+
 datasource db {
   provider = "postgresql"
   schemas  = ["auth", "public"]
 }
 
 model Company {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name        String   @unique
-  website     String?
-  industry    String?
-  description String?
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String          @unique
+  website       String?
+  industry      String?
+  description   String?
+  createdAt     DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+  job_positions job_positions[]
 
   @@map("companies")
   @@schema("public")
@@ -518,6 +520,49 @@ model profiles {
   updated_at DateTime @default(now()) @db.Timestamptz(6)
   users      users    @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model applications {
+  id              String        @id @db.Uuid
+  user_id         String        @db.Uuid
+  job_position_id String        @db.Uuid
+  applied_at      DateTime      @db.Timestamp(6)
+  status          String        @db.VarChar(50)
+  source          String?       @db.VarChar(100)
+  notes           String?
+  job_positions   job_positions @relation(fields: [job_position_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           public_users  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model job_positions {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id   String         @db.Uuid
+  title        String         @db.VarChar(150)
+  description  String?
+  salary       Decimal?       @db.Decimal
+  location     String?        @db.VarChar(150)
+  modality     String?        @db.VarChar(50)
+  url          String?        @db.VarChar(500)
+  skills       String[]       @default([])
+  applications applications[]
+  companies    Company        @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model public_users {
+  id           String         @id @db.Uuid
+  name         String         @db.VarChar(100)
+  email        String         @unique @db.VarChar(255)
+  applications applications[]
+
+  @@map("users")
   @@schema("public")
 }
 

@@ -86,10 +86,11 @@ export const createCompanyController = async (
       });
     }
 
-    await createCompany(result.data);
+    const company = await createCompany(result.data);
 
     return res.status(201).json({
       message: "Empresa creada con éxito",
+      data: company,
     });
   } catch (error) {
     next(error);
@@ -122,10 +123,11 @@ export const updateCompanyController = async (
         error: result.error,
       });
     }
-    await updateCompany(id, result.data);
+    const company = await updateCompany(id, result.data);
 
     return res.status(200).json({
       message: "Se ha actualizado correctamente",
+      data: company,
     });
   } catch (error) {
     next(error);
